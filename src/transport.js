@@ -7,10 +7,18 @@ import {
   fetchOllamaModelsBrowser,
 } from './browserLlm.js';
 import { completeOpenRouterAuthIfPresent } from './openrouterAuth.js';
+import { loadBrowserSession, saveBrowserSession } from './browserSessionStorage.js';
 
 const BROWSER_SETTINGS_KEY = 'couch-fight-browser-settings';
 const DEFAULT_OPENROUTER_BASE_URL = 'https://openrouter.ai/api/v1';
 const DEFAULT_OPENROUTER_MODEL = 'anthropic/claude-haiku-5.5';
+const SESSION_PERSIST_EVENTS = new Set([
+  'message_added',
+  'message_finalized',
+  'characters_updated',
+  'usage_updated',
+  'chat_cleared',
+]);
 
 const PERSISTED_SETTING_KEYS = [
   'provider',
@@ -297,6 +305,7 @@ export function createTransport() {
       // Browser / Static mode: run RoomOrchestrator locally in the browser
       mode = 'browser';
       const saved = loadSavedBrowserSettings();
+      const savedSession = loadBrowserSession();
       const initialSettings = resolveInitialBrowserSettings(oauthResult?.key || null, saved);
       const oauthConnected = Boolean(oauthResult?.key);
 
@@ -305,6 +314,7 @@ export function createTransport() {
       }
 
       orchestrator = new RoomOrchestrator(initialSettings, {
+        initialState: savedSession || undefined,
         completionFn: (args) =>
           generateBrowserCompletion({
             ...args,
@@ -317,6 +327,13 @@ export function createTransport() {
       });
 
       orchestratorListener = (evt) => {
+        if (SESSION_PERSIST_EVENTS.has(evt.type) && orchestrator) {
+          saveBrowserSession({
+            characters: orchestrator.characters,
+            messages: orchestrator.messages,
+            usage: orchestrator.usage,
+          });
+        }
         onEvent?.(evt);
       };
       orchestrator.on('event', orchestratorListener);

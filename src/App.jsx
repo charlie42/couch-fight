@@ -143,6 +143,7 @@ export default function App() {
 
   const transportRef = useRef(null);
   const scrollRef = useRef(null);
+  const forceScrollBottomRef = useRef(false);
   const inputRef = useRef(null);
   const lastTypingPingRef = useRef(0);
   const typingStateRef = useRef(false);
@@ -193,6 +194,9 @@ export default function App() {
     function handleEvent({ type, payload }) {
       if (!active) return;
       if (type === 'snapshot') {
+        if (!receivedSnapshot && payload.messages?.length) {
+          forceScrollBottomRef.current = true;
+        }
         receivedSnapshot = true;
         setCharacters(payload.characters || []);
         setMessages(payload.messages || []);
@@ -253,6 +257,7 @@ export default function App() {
         if (init.demoQuota) setDemoQuota(init.demoQuota);
 
         if (!receivedSnapshot && init.snapshot) {
+          if (init.snapshot.messages?.length) forceScrollBottomRef.current = true;
           setCharacters(init.snapshot.characters || []);
           setMessages(init.snapshot.messages || []);
           setActiveStream(init.snapshot.activeStream || null);
@@ -296,13 +301,14 @@ export default function App() {
     };
   }, []);
 
-  // Auto-scroll to bottom on new messages or deltas
+  // Auto-scroll to bottom on initial restore, new messages, or deltas
   useEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
     const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
-    if (distanceFromBottom < 220) {
+    if (forceScrollBottomRef.current || distanceFromBottom < 220) {
       el.scrollTop = el.scrollHeight;
+      forceScrollBottomRef.current = false;
     }
   }, [messages, activeStream?.text, status.phase]);
 
@@ -835,7 +841,7 @@ export default function App() {
             <button
               className="tg-icon-btn danger"
               onClick={handleClear}
-              title="Clear chat history"
+              title="Clear chat history (/clear)"
               aria-label="Clear chat"
             >
               <Trash2 size={17} />
@@ -1128,7 +1134,7 @@ export default function App() {
                 placeholder={
                   activeStream
                     ? `Interrupt ${activeStream.authorName} with more info...`
-                    : 'Write a message... (or /invite Carl Rogers)'
+                    : 'Write a message... (/invite Name, /clear)'
                 }
               />
               <button

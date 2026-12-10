@@ -57,7 +57,7 @@ npm test
 | --- | --- |
 | `/invite <Name>` | Add any psychologist, philosopher, or thinker to the group (also `/add <Name>`) |
 | `/kick <Name>` | Remove a member from the group (also `/remove <Name>`) |
-| `/clear` | Clear the chat history and reset the session usage meter |
+| `/clear` | Clear the chat history (including saved browser history) and reset the session usage meter |
 
 You can also click **Invite** in the sidebar to pick from suggested thinkers (Carl Rogers, B.F. Skinner, Jacques Lacan, Karen Horney, Viktor Frankl, Irvin Yalom, Marsha Linehan, Friedrich Nietzsche) or add anyone custom.
 
@@ -108,7 +108,7 @@ Couch Fight is designed for **local single-user use** and binds to `127.0.0.1` b
 - **DNS-rebinding protection:** When bound to a loopback interface, requests with non-loopback `Host` headers are rejected with `403`.
 - **Cross-site request guards:** All `/api/*` endpoints (both `GET` and mutating routes) enforce `Sec-Fetch-Site` and `Origin`/`Referer` checks, plus strict security headers (`CSP`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`).
 - **SSRF & redirect blocking:** Configured provider `baseUrl` values are validated against disallowed schemes, embedded credentials, query/fragment injection, link-local/unspecified/cloud-metadata IPs (IPv4, IPv6, and DNS-resolved targets), and upstream HTTP redirects (`redirect: 'error'`).
-- **Secret handling:** In Local Server mode, API keys stay server-side (never returned to the browser), are cleared automatically when switching providers or base URL origins, and are scrubbed from error messages via `redactSecrets`. In static GitHub Pages mode, BYOK / OpenRouter OAuth keys are stored in browser `localStorage`; note that `localStorage` is shared across repositories hosted under the same `<user>.github.io` origin, so use the **Clear key** button in Settings anytime you want to remove a saved key.
+- **Secret handling & browser storage:** In Local Server mode, API keys stay server-side (never returned to the browser), are cleared automatically when switching providers or base URL origins, and are scrubbed from error messages via `redactSecrets`. In static GitHub Pages mode, BYOK / OpenRouter OAuth keys, chat history, and group members are stored in browser `localStorage` so sessions survive refreshes and OpenRouter sign-in redirects; note that `localStorage` is shared across repositories hosted under the same `<user>.github.io` origin, so use `/clear` (or the trash icon) to wipe saved messages and **Clear key** in Settings to remove a saved key.
 
 ## License
 

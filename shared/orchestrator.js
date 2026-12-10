@@ -68,11 +68,20 @@ function getUrlOriginSafe(urlStr) {
   }
 }
 
+function cloneMessage(m) {
+  return m.interruptedBy ? { ...m, interruptedBy: { ...m.interruptedBy } } : { ...m };
+}
+
 export class RoomOrchestrator {
   constructor(initialSettings = {}, options = {}) {
+    const initialState = options.initialState || null;
     this._listeners = new Map();
-    this.characters = DEFAULT_CHARACTERS.map((c) => ({ ...c }));
-    this.messages = [];
+    this.characters = Array.isArray(initialState?.characters)
+      ? initialState.characters.map((c) => ({ ...c }))
+      : DEFAULT_CHARACTERS.map((c) => ({ ...c }));
+    this.messages = Array.isArray(initialState?.messages)
+      ? initialState.messages.map(cloneMessage)
+      : [];
     this.paused = false;
     this.turnEpoch = 0;
     this.botTurnsSinceUser = 0;
@@ -83,7 +92,9 @@ export class RoomOrchestrator {
     this.userTypingTimer = null;
     this.userTypingWaiters = new Set();
     this.lastError = null;
-    this.usage = emptyUsageTotals();
+    this.usage = initialState?.usage
+      ? { ...emptyUsageTotals(), ...initialState.usage }
+      : emptyUsageTotals();
     this.mockHandler = options.mockHandler || null;
     this.completionFn = options.completionFn || null;
     this.validateUrlFn = options.validateUrlFn || null;
@@ -157,16 +168,16 @@ export class RoomOrchestrator {
 
   getSnapshot() {
     return {
-      characters: this.characters,
-      messages: this.messages,
+      characters: this.characters.map((c) => ({ ...c })),
+      messages: this.messages.map(cloneMessage),
       activeStream: this.activeStream
         ? { ...this.activeStream.message, text: this.activeStream.emittedText }
         : null,
-      status: this.status,
+      status: { ...this.status },
       paused: this.paused,
       userTyping: this.userTyping,
       lastError: this.lastError,
-      usage: this.usage,
+      usage: { ...this.usage },
       settings: this.getPublicSettings(),
     };
   }
@@ -229,7 +240,10 @@ export class RoomOrchestrator {
       existingCharacters: this.characters,
     });
     this.characters.push(character);
-    this.emitEvent('characters_updated', this.characters);
+    this.emitEvent(
+      'characters_updated',
+      this.characters.map((c) => ({ ...c }))
+    );
     this.addSystemMessage(`${character.name} joined the consultation.`);
     return character;
   }
@@ -238,7 +252,10 @@ export class RoomOrchestrator {
     const target = this.characters.find((c) => c.id === id);
     if (!target) throw new Error('Character not found');
     target.enabled = enabled !== undefined ? Boolean(enabled) : !target.enabled;
-    this.emitEvent('characters_updated', this.characters);
+    this.emitEvent(
+      'characters_updated',
+      this.characters.map((c) => ({ ...c }))
+    );
     return target;
   }
 
@@ -246,7 +263,10 @@ export class RoomOrchestrator {
     const idx = this.characters.findIndex((c) => c.id === id);
     if (idx === -1) throw new Error('Character not found');
     const [removed] = this.characters.splice(idx, 1);
-    this.emitEvent('characters_updated', this.characters);
+    this.emitEvent(
+      'characters_updated',
+      this.characters.map((c) => ({ ...c }))
+    );
     this.addSystemMessage(`${removed.name} left the room.`);
     return removed;
   }
@@ -406,14 +426,14 @@ export class RoomOrchestrator {
       cleanReplyToId = replyToId;
     }
 
-    if (cleanText.startsWith('/invite ') || cleanText.startsWith('/add ')) {
+    if (/^\/(invite|add)\s+/i.test(cleanText)) {
       const rawName = cleanText.replace(/^\/(invite|add)\s+/i, '').trim();
       if (rawName) {
         const char = this.addCharacter({ name: rawName });
         return { command: 'invite', character: char };
       }
     }
-    if (cleanText.startsWith('/kick ') || cleanText.startsWith('/remove ')) {
+    if (/^\/(kick|remove)\s+/i.test(cleanText)) {
       const query = cleanText.replace(/^\/(kick|remove)\s+/i, '').trim().toLowerCase();
       const match = this.characters.find(
         (c) => c.name.toLowerCase().includes(query) || c.id === query
@@ -423,7 +443,7 @@ export class RoomOrchestrator {
         return { command: 'remove', character: match };
       }
     }
-    if (cleanText === '/clear') {
+    if (cleanText.toLowerCase() === '/clear') {
       this.clearChat();
       return { command: 'clear' };
     }
@@ -509,6 +529,7 @@ export class RoomOrchestrator {
       signal,
       mockHandler: this.mockHandler,
     });
+    if (signal?.aborted) return '';
     this.recordUsage(usage);
     return text;
   }
