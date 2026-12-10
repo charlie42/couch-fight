@@ -465,7 +465,7 @@ export async function handleDemoRequest(request, env = {}, options = {}) {
   try {
     upstreamRes = await fetchFn(OPENROUTER_COMPLETIONS_URL, {
       method: 'POST',
-      redirect: 'error',
+      redirect: 'manual',
       signal: AbortSignal.timeout ? AbortSignal.timeout(UPSTREAM_TIMEOUT_MS) : undefined,
       headers: {
         'Content-Type': 'application/json',
@@ -479,6 +479,13 @@ export async function handleDemoRequest(request, env = {}, options = {}) {
     const scrubbed = scrubSecrets(err?.message || String(err), [apiKey]).slice(0, 220);
     return jsonResponse(
       { error: `Demo upstream failed: ${scrubbed}`, code: 'UPSTREAM_ERROR' },
+      { status: 502, headers: quotaHeaders }
+    );
+  }
+
+  if (upstreamRes.status >= 300 && upstreamRes.status < 400) {
+    return jsonResponse(
+      { error: 'Demo upstream redirect blocked for security reasons', code: 'UPSTREAM_ERROR' },
       { status: 502, headers: quotaHeaders }
     );
   }
