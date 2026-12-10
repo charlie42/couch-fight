@@ -1,11 +1,13 @@
 # Couch Fight
 
-A local Telegram-style group chat where historical psychologists - **Carl Jung**, **Alfred Adler**, **Aaron Beck**, **Sigmund Freud**, and any other thinker you `/invite` - discuss and debate your case in character.
+**[Try it live](https://charlie42.github.io/couch-fight/)** (free demo turns included, or sign in with OpenRouter / bring your own key)
+
+A Telegram-style group chat where historical psychologists (**Carl Jung**, **Alfred Adler**, **Aaron Beck**, **Sigmund Freud**, and any other thinker you `/invite`) discuss and debate your case in character.
 
 ## Features
 
 - **In-character turn bidding** - Psychologists read the room and bid to speak next (either individually per character or in a single fast batch pass), with recency fairness and progressive floor-yielding so they leave room for you to answer.
-- **Rare outraged mid-sentence cutoffs** - While one thinker is speaking, listeners evaluate what's being said in real time; if a core principle is violated, a colleague can cut them off mid-sentence (` - `) and jump in.
+- **Rare outraged mid-sentence cutoffs** - While one thinker is speaking, listeners evaluate what's being said in real time; if a core principle is violated, a colleague can cut them off mid-sentence (`--`) and jump in.
 - **User mid-sentence interrupts & reply targeting** - Send a message while someone is speaking to cut them off immediately, or double-click / reply to any bubble (or mention a name) to direct the floor to a specific thinker.
 - **Pause-while-typing** - Start typing in the composer and the room holds mid-stream until you either send an interruption or clear your draft.
 - **Telegram Desktop UI (Day & Night)** - Authentic two-pane Telegram-inspired interface with Night and Classic Day themes, speech tails, live typing indicators, member muting/removal, and a responsive mobile drawer.
