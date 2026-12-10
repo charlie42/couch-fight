@@ -1,0 +1,34 @@
+# Cloudflare Worker configuration for the Couch Fight free demo proxy.
+#
+# Quick deploy:
+#   1. Replace ALLOWED_ORIGINS below with your GitHub Pages origin (e.g. https://<user>.github.io).
+#   2. Set a spend-capped OpenRouter API key as a Worker secret:
+#        npx wrangler secret put OPENROUTER_API_KEY
+#   3. Deploy:
+#        npx wrangler deploy
+#   4. Copy the deployed Worker URL into your GitHub repo's Actions variable:
+#        Settings -> Secrets and variables -> Actions -> Variables -> DEMO_PROXY_URL
+
+name = "couch-fight-demo-proxy"
+main = "index.js"
+compatibility_date = "2025-01-01"
+
+[vars]
+# Comma-separated exact origins allowed to call POST /chat/completions.
+# Never use a wildcard (*). Example: "https://your-username.github.io"
+ALLOWED_ORIGINS = "https://charlie42.github.io"
+
+# Set to "true" during local Vite development so http://localhost:* and http://127.0.0.1:* are allowed.
+ALLOW_LOCALHOST = "false"
+
+# Locked server-side model (client-supplied model names are always ignored).
+DEMO_MODEL = "anthropic/claude-haiku-5.5"
+
+# Per-IP daily request cap (~45 requests/day ≈ 10-15 turns in batch mode).
+DAILY_LIMIT = "45"
+
+# Optional: bind a Cloudflare KV namespace for shared cross-isolate rate limiting.
+# Without this binding, the Worker automatically falls back to an in-memory per-isolate counter.
+# [[kv_namespaces]]
+# binding = "RATE_LIMIT_KV"
+# id = "replace-with-your-kv-namespace-id"

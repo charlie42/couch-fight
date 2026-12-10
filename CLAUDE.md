@@ -1,0 +1,8 @@
+- Never print keys or environment variables.
+- Report in short, simple, non-technical words.
+- Don't call user's decisions rulings; if you write down a user's decision, always write strictness level next to it.
+- Beautiful, clean code. Short, single-concern files and functions.
+- Run code review before adding substantial code to prod.
+- If you're Gemini, run Gemini subagents; don't run Anthropic subagents unless specifically requested.
+- When you're done with your task (all helpers are done and you're waiting for user input), write a short handover so the user can clear context when they return.
+- Never use em dashes anywhere (copy, code, comments, docs, or replies).
